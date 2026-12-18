@@ -215,7 +215,9 @@ class CozytouchAtlanticHeatSystemWithAjustTemp extends AbstractCozytouchDevice
     			if ($_options['slider'] > $max) {
     				$_options['slider'] = $max;
     			}
-    			if ($_options['slider'] < $min) {
+    			// Allow 0 when the heating level is eco: it cancels the current derogation.
+    			// At any other level 0 is still raised to $min, as it would be sent as the target temperature.
+    			if ($_options['slider'] < $min && !($_options['slider'] == 0 && $eqLogic->getCmd(null, $device_url.'_'.CozyTouchStateName::CTSN_TARGETHEATLEVEL)->execCmd() == 'eco')) {
     				$_options['slider'] = $min;
 				}
 				log::add('cozytouch', 'debug', 'slider : '.$_options['slider']);
